@@ -97,7 +97,7 @@ a.btnlink:hover { background:#0f3f22; }
           <li><b>Build a sequence.</b> A frame is one picture of the play. Press <b>Add frame (copy)</b>, then drag the tokens to where they end up. Arrows in a frame show the movement that leads to the next frame. Use <b>Prev</b> and <b>Next</b> to step through, <b>Play</b> to watch it animate, and <b>Loop</b> to repeat it.</li>
           <li><b>Fill in the play card.</b> Give the play a name, choose the situation, write per-role notes, and set the source and review status. Press <b>Save to library</b>.</li>
           <li><b>Use the library.</b> Saved plays are grouped by situation. <b>Load</b> opens one and <b>Delete</b> removes it. The library lives only in this browser on this device.</li>
-          <li><b>Share.</b> <b>Export library (JSON)</b> saves all your plays to a file you can send. <b>Import JSON</b> loads a file you received. <b>Export PNG</b> saves a picture of the frame you are looking at.</li>
+          <li><b>Share.</b> <b>Export library (JSON)</b> saves all plays in your library (the ones you saved with Save to library) to a file you can send. <b>Import JSON</b> loads a file you received. <b>Export PNG</b> saves a picture of the frame you are looking at.</li>
         </ol>
         <p class="hint">Use role labels only, no player names.</p>
       </details>
@@ -611,6 +611,7 @@ a.btnlink:hover { background:#0f3f22; }
   }
 
   $('lExport').onclick = function () {
+    if (!loadLib().length) { libSay('Nothing to export yet: your library has no saved plays. Draw a play, give it a name, press Save to library, then export.'); return; }
     var data = libData();
     download('ampcoach-library-' + new Date().toISOString().slice(0, 10) + '.json', new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
     markBackedUp();
@@ -674,7 +675,7 @@ a.btnlink:hover { background:#0f3f22; }
         if (n) parts.push('Imported ' + n + ' play(s). Imported plays are marked unreviewed unless the file says coach-reviewed.');
         if (dup) parts.push(dup + ' play(s) already in your library, skipped.');
         if (bad) parts.push(bad + ' entry(ies) could not be read, skipped.');
-        if (!parts.length) parts.push('The file contains no plays.');
+        if (!parts.length) parts.push('The file contains no plays. If someone sent it to you, ask them to press Save to library for each play before they export.');
         if (n === 0 || saveLib(lib)) libSay(parts.join(' '));
         else libSay('Could not save to this browser (storage blocked or full).');
         renderLib();
